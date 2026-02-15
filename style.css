@@ -261,6 +261,11 @@ header h1 {
     box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
 }
 
+.cell-selected {
+    box-shadow: 0 0 0 3px orange;
+    transition: box-shadow 0.2s ease;
+}
+
 @keyframes currentBounce {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.15); }

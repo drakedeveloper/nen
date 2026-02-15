@@ -3,6 +3,10 @@ let currentGrid = [];
 let currentPath = null;
 let isAnimating = false;
 
+// Keyboard selection state (for game‑like movement)
+let selectedRow = 0;
+let selectedCol = 0;
+
 // Predefined example grids
 const examples = {
     1: {
@@ -58,6 +62,8 @@ function loadExample(num) {
     const example = examples[num];
     currentGrid = example.grid.map(row => [...row]);
     currentPath = null;
+    selectedRow = 0;
+    selectedCol = 0;
     renderGrid(false);
     clearResults();
 }
@@ -83,6 +89,8 @@ function createCustomGrid() {
     }
     
     currentPath = null;
+    selectedRow = 0;
+    selectedCol = 0;
     renderGrid(true);
     clearResults();
 }
@@ -120,11 +128,23 @@ function renderGrid(editable = false) {
                 cell.appendChild(input);
             } else {
                 cell.textContent = currentGrid[i][j];
+                // allow clicking on a cell to make it the selection
+                cell.addEventListener('click', () => {
+                    selectedRow = i;
+                    selectedCol = j;
+                    updateSelection();
+                    updateSelectionInfo();
+                });
             }
             
             gridDisplay.appendChild(cell);
         }
     }
+
+    // keep selection in bounds and update display
+    keepSelectionInBounds();
+    updateSelection();
+    updateSelectionInfo();
 }
 
 // DFS algorithm to find path
@@ -314,10 +334,62 @@ function clearResults() {
     resultContent.innerHTML = '<p class="hint">Load a grid and click "Find Path" to see results!</p>';
 }
 
-// Reset grid
+// --- keyboard navigation helpers ---
+
+// keep selection indices within current grid boundaries
+function keepSelectionInBounds() {
+    const rows = currentGrid.length;
+    const cols = currentGrid[0].length;
+    if (selectedRow >= rows) selectedRow = rows - 1;
+    if (selectedCol >= cols) selectedCol = cols - 1;
+    if (selectedRow < 0) selectedRow = 0;
+    if (selectedCol < 0) selectedCol = 0;
+}
+
+// highlight the currently selected cell and optionally update info display
+function updateSelection() {
+    document.querySelectorAll('.cell').forEach(c => c.classList.remove('cell-selected'));
+    const sel = document.querySelector(`[data-row="${selectedRow}"][data-col="${selectedCol}"]`);
+    if (sel) sel.classList.add('cell-selected');
+}
+
+function updateSelectionInfo() {
+    const info = document.getElementById('selection-info');
+    if (!info) return;
+    const val = currentGrid[selectedRow] ? currentGrid[selectedRow][selectedCol] : '';
+    info.textContent = `Selected: (${selectedRow + 1}, ${selectedCol + 1}) Energy: ${val}`;
+}
+
+// handle arrow keys
+window.addEventListener('keydown', e => {
+    if (currentGrid.length === 0) return; // nothing to move
+    switch (e.key) {
+        case 'ArrowUp':
+            selectedRow--;
+            break;
+        case 'ArrowDown':
+            selectedRow++;
+            break;
+        case 'ArrowLeft':
+            selectedCol--;
+            break;
+        case 'ArrowRight':
+            selectedCol++;
+            break;
+        default:
+            return; // ignore other keys
+    }
+    keepSelectionInBounds();
+    updateSelection();
+    updateSelectionInfo();
+    e.preventDefault();
+});
 function resetGrid() {
     currentPath = null;
     clearPath();
     clearResults();
+    // reset selection too
+    selectedRow = 0;
+    selectedCol = 0;
     renderGrid(false);
 }

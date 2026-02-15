@@ -50,7 +50,8 @@ Determine if there exists a path from the top-left to the bottom-right following
 ### Visual Interface
 - **🎨 Beautiful UI**: Modern gradient design with smooth animations
 - **📊 Interactive Grid**: Click and edit cells directly
-- **🎬 Path Animation**: Watch the path traverse step-by-step
+- **� Keyboard / click navigation**: move a selection cursor with arrow keys or by clicking cells
+- **�🎬 Path Animation**: Watch the path traverse step-by-step
 - **📈 Real-time Results**: Instant feedback with statistics
 
 ### Controls
